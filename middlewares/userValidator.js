@@ -125,6 +125,10 @@ exports.resetPasswordValidator = ( req, res, next ) => {
             'string.empty': 'New password cannot be Empty',
             'string.pattern.base': 'New password must be at least 8 characters long and include one uppercase letter, one lowercase letter, one number, and one special character.'
         } ),
+         confirmPassword: Joi.string().valid( Joi.ref( 'newPassword' ) ).required().messages( {
+            'any.only': 'Passwords do not match.',
+            'any.required': 'Please confirm your password.',
+        } ),
         email: Joi.string().trim().email().required().messages( {
             'any.required': 'Email is required',
             'string.empty': 'Email cannot be empty',
@@ -150,7 +154,7 @@ exports.resetPasswordValidator = ( req, res, next ) => {
 
 exports.changePasswordValidator = ( req, res, next ) => {
     const bodySchema = Joi.object( {
-        currentPassowrd: Joi.string().required().messages( {
+        currentPassword: Joi.string().required().messages( {
             'any.required': 'Current password is required',
         } ),
         newPassword: Joi.string().regex( /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/ ).required().messages( {
@@ -158,7 +162,7 @@ exports.changePasswordValidator = ( req, res, next ) => {
             'string.empty': 'New password cannot be Empty',
             'string.pattern.base': 'New password must be at least 8 characters long and include one uppercase letter, one lowercase letter, one number, and one special character.'
         } ),
-        confirmPassword: Joi.string().valid( Joi.ref( 'password' ) ).required().messages( {
+        confirmPassword: Joi.string().valid( Joi.ref( 'newPassword' ) ).required().messages( {
             'any.only': 'Passwords do not match.',
             'any.required': 'Please confirm your New password.',
         } )

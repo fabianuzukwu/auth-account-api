@@ -7,7 +7,7 @@ const { userRegisterValidator, verifyOtpValidator, resendOtpValidator, loginVali
 
 router.post('/api/auth/register', userRegisterValidator, registerUser)
 router.post('/api/auth/verify-otp', verifyOtpValidator, verifyEmail)
-router.post('/api/auth/send-otp', resendOtpValidator, resendOtp)
+router.post('/api/auth/resend-otp', resendOtpValidator, resendOtp)
 router.post('/api/auth/login', loginValidator, login)
 router.post('/api/auth/forgot-password', forgotPasswordValidator, forgotPassword)
 router.post('/api/auth/reset-password', resetPasswordValidator, resetPassword)

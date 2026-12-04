@@ -19,8 +19,8 @@ exports.registerUser = async ( req, res ) => {
             } );
         }
 
-        const saltedRounds = bcrypt.genSalt( Number( process.env.SALTED_ROUNDS ) );
-        const hashedPassword = bcrypt.hash( password, saltedRounds );
+        const saltedRounds = await bcrypt.genSalt( Number( process.env.SALTED_ROUNDS ) );
+        const hashedPassword = await bcrypt.hash( password, saltedRounds );
 
         const otp = otp_generator.generate( 6, { upperCaseAlphabets: false, lowerCaseAlphabets: false, specialChars: false } );
 
@@ -81,7 +81,7 @@ exports.verifyEmail = async ( req, res ) => {
 
         user.otp = null;
         user.otpExpireAt = null;
-        isVerified = true;
+        user.isVerified = true;
 
         await user.save();
 
@@ -119,7 +119,7 @@ exports.resendOtp = async ( req, res ) => {
             subject: 'OTP Reset',
             email,
             name: user.fullName,
-            htmlContent: resendOtpTemplate( user.fullName, otp, otpExpiresAt.toLocaleString() )
+            htmlContent: resendOtpTemplate( user.fullName, otp, otpExpireAt.toLocaleString() )
         };
 
         user.otp = otp;
@@ -143,7 +143,7 @@ exports.login = async ( req, res ) => {
         const user = await User.findOne( { email: email.toLowerCase() } );
         if ( !user ) {
             return res.status( 404 ).json( {
-                messagge: 'User not found'
+                message: 'User not found'
             } );
         }
 
@@ -216,7 +216,7 @@ exports.forgotPassword = async ( req, res ) => {
 
 exports.resetPassword = async ( req, res ) => {
     try {
-        const { email, otp, newPassword } = req.body;
+        const { email, otp, newPassword, confirmPassword } = req.body;
 
         const user = await User.findOne( { email: email.toLowerCase() } );
         if ( !user ) {
@@ -255,12 +255,8 @@ exports.changePassword = async ( req, res ) => {
     try {
         const { id } = req.user;
         const user = await User.findById( id );
-        const { currentPassword, newPassword, confirmPassword } = req.body;
-        if ( newPassword !== confirmPassword ) {
-            return res.status( 400 ).json( {
-                message: 'Password does not match'
-            } );
-        }
+        const { currentPassword, newPassword } = req.body;
+        
 
         const verifyPassword = await bcrypt.compare( currentPassword, user.password );
         if ( !verifyPassword ) {
